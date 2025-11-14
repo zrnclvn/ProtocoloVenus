@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Interstellar Connection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variáveis CSS para Cores */
+        :root {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #00BFFF; /* Azul elétrico */
+            --danger-color: #FF6347; /* Vermelho para botão de rejeitar */
+            --classified-color: rgba(255, 0, 0, 0.5); /* Carimbo vermelho translúcido */
+        }
+
+        /* Estilos Gerais */
+        body, html {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Mono', monospace;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            overflow: hidden; 
+        }
+
+        /* Estrutura 9:16 para celular */
+        .app-container {
+            width: 100%;
+            height: 100%;
+            max-width: 450px; 
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            border: 2px solid var(--accent-color);
+            position: relative;
+            padding: 15px;
+            /* Efeito de brilho de fundo - textura de radar/estrelas */
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(0, 191, 255, 0.05) 0%, transparent 70%),
+                repeating-linear-gradient(0deg, #000 0, #000 2px, #00000055 2px, #00000055 3px),
+                #000000;
+        }
+        
+        /* Efeito de Linhas de Circuito/Radar */
+        .app-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 1px dashed rgba(0, 191, 255, 0.2);
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+
+        /* Tipografia */
+        h1, h2, .title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-color);
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .content {
+            flex-grow: 1;
+            padding: 10px 0;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+
+        .data-block {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            padding: 15px;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+
+        .data-label {
+            color: var(--accent-color);
+            font-weight: 700;
+            display: block;
+            margin-top: 10px;
+        }
+        
+        .data-value {
+            color: var(--text-color);
+            margin-left: 10px;
+            display: inline;
+        }
+        
+        /* Estilo para Links */
+        .data-value a {
+            color: var(--accent-color);
+            text-decoration: underline; 
+        }
+
+        /* Botões */
+        .buttons {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-top: 1px solid var(--accent-color);
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            padding: 10px 20px;
+            border: 2px solid;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            text-transform: uppercase;
+            font-weight: 700;
+            background: transparent;
+        }
+
+        .btn.confirm {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn.reject {
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        .btn:active {
+            opacity: 0.7;
+        }
+
+        /* Rodapé */
+        .footer {
+            padding-top: 10px;
+            border-top: 1px solid var(--accent-color);
+            font-size: 0.7em;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Elementos Gráficos Fixos */
+        
+        /* Selo Falso - Topo Direito */
+        .seal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6em;
+            line-height: 1.2;
+            text-align: right;
+            border: 1px solid rgba(0, 191, 255, 0.5);
+            padding: 3px 5px;
+            color: rgba(0, 191, 255, 0.8);
+            transform: rotate(5deg);
+        }
+        
+        /* Carimbo CLASSIFIED */
+        .classified {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-20deg);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3em;
+            color: var(--classified-color);
+            border: 4px solid var(--classified-color);
+            padding: 10px 20px;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.8;
+        }
+
+        /* ANIMAÇÕES GERAIS */
+        @keyframes blink-cursor {
+            50% { opacity: 0; }
+        }
+        
+        @keyframes pulse-radar {
+            0% { box-shadow: 0 0 0 0px rgba(0, 191, 255, 0.7); }
+            100% { box-shadow: 0 0 0 15px rgba(0, 191, 255, 0); }
+        }
+
+        /* --- CONTROLE DE EXIBIÇÃO DAS TELAS --- */
+        #tela-1 {
+            display: flex; 
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        #tela-2 {
+            display: none; 
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        /* Mensagem de Rejeição */
+        #reject-message {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: none; /* Começa oculto */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            color: var(--danger-color);
+            text-align: center;
+            z-index: 30;
+        }
+        
+        #reject-message p {
+            margin: 10px 0;
+        }
+        
+        /* Radar Animado */
+        .radar-grid {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-color);
+            opacity: 0.3;
+            animation: pulse-radar 2s infinite ease-out;
+            z-index: 1; 
+        }
+        
+        .radar-grid::before, .radar-grid::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px dotted var(--accent-color);
+        }
+        
+        .radar-grid::before {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .radar-grid::after {
+            width: 120px;
+            height: 120px;
+        }
+
+        /* Ícone de Satélite Piscando */
+        .satellite-icon {
+            position: absolute;
+            bottom: 60px; 
+            left: 20px;
+            font-size: 2em;
+            color: var(--accent-color);
+            animation: blink-cursor 1.5s infinite step-start;
+            z-index: 20;
+        }
+        
+        /* Cursor Piscante Terminal */
+        .terminal-line {
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9em;
+            z-index: 20;
+        }
+        
+        .terminal-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1em;
+            background-color: var(--text-color);
+            margin-left: 5px;
+            animation: blink-cursor 1s infinite step-start;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+    
+        <div id="reject-message">
+            <p>🛑 TRANSMISSÃO ABORTADA</p>
+            <p style="font-size: 0.8em; color: #fff;">Erro de Sistema: Conexão não confirmada.</p>
+            <p style="font-size: 0.8em; color: #fff; margin-top: 30px;">Reiniciando Protocolo...</p>
+        </div>
+    
+        <div class="seal">
+            NASA LOVERS PROGRAM<br>MISSION TO VENUS
+        </div>
+
+        <div class="classified">
+            CLASSIFIED
+        </div>
+        
+        <div id="tela-1">
+            <div class="header">
+                <h1 class="title">NASA INTERSTELLAR CONNECTION DATABASE</h1>
+            </div>
+            
+            <div class="content">
+                <div class="data-block">
+                    <span class="data-label">NEW STAR ENTRY DETECTED</span>
+                    <span class="data-label">Registry ID:</span> <span class="data-value">ST-0525-317</span>
+                    <span class="data-label">Name assigned:</span> <span class="data-value">[ELISA MARKOVNA]</span>
+                    
+                    <span class="data-label">Coordinates:</span> 
+                    <span class="data-value">
+                        Declinação: -59,2972°<br>
+                        Ascensão Reta: 4h 1m 10,71s<br>
+                        Magnitude: 13,13 mag<br>
+                        Identificador UCAC3: 13441961
+                    </span> 
+                    
+                    <span class="data-label">Connection link detected with:</span> <span class="data-value">[ZERON COLAVIN]</span>
+                    <span class="data-label" style="color: var(--danger-color);">STATUS:</span> <span class="data-value" style="color: var(--danger-color);">PENDING LINK CONFIRMATION</span>
+                    <span class="data-label">Signal strength:</span> <span class="data-value">98%</span>
+                    <span class="data-label">Recommendation:</span> <span class="data-value" style="color: var(--accent-color);">Establish permanent connection</span>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="confirmBtn" class="btn confirm">✅ Confirm Connection</button>
+                <button id="rejectBtn" class="btn reject">❌ Reject Transmission</button>
+            </div>
+            
+            <div class="footer">
+                NASA LOVERS PROGRAM – CONFIDENTIAL DATA
+            </div>
+        </div>
+
+        <div id="tela-2">
+            <div class="radar-grid"></div> <div class="header">
+                <h1 class="title">MISSION UPDATE: CONNECTION ESTABLISHED</h1>
+            </div>
+            
+            <div class="content">
+                <div class="data-block">
+                    <span class="data-label" style="color: #66FF66;">Status:</span> <span class="data-value" style="color: #66FF66;">LINK CONFIRMED</span>
+                    <span class="data-label">Registry:</span> <span class="data-value">[ZERON] + [ELISA]</span>
+                    <span class="data-label">Connection strength:</span> <span class="data-value">MAXIMUM</span>
+                    <span class="data-label">Date of confirmation:</span> <span class="data-value">[15/11/2025]</span>
+                    
+                    <span class="data-label">Star ID:</span> 
+                    <span class="data-value">
+                        <a href="https://www.staracle.com/createAccount/claimYourStar.php" target="_blank">Access Star Registry</a>
+                    </span>
+                    
+                    <span class="data-label">Code:</span> <span class="data-value">ADUHYCYCUT</span>
+                    <span class="data-label">Mission name:</span> <span class="data-value">PROJECT [MARKOVIN]</span>
+                    <span class="data-label">Notes:</span> 
+                    <span class="data-value">— Transmission stable</span>
+                    <span class="data-value">— Emotional signal detected</span>
+                    <span class="data-value">— Mission duration: indefinite</span>
+                </div>
+                
+                <div class="terminal-line">
+                    ACCESS GRANTED: EMOTIONAL CONNECTION PROTOCOL INITIALIZED<span class="terminal-cursor"></span>
+                </div>
+            </div>
+            
+            <div class="satellite-icon">🛰️</div> <div class="footer">
+                NASA LOVERS PROGRAM — KEEP LOOKING UP.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const tela1 = document.getElementById('tela-1');
+        const tela2 = document.getElementById('tela-2');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const rejectBtn = document.getElementById('rejectBtn');
+        const rejectMessage = document.getElementById('reject-message');
+
+        // AÇÃO: CONFIRMAR (Muda para TELA 2)
+        confirmBtn.addEventListener('click', function() {
+            tela1.style.display = 'none';
+            tela2.style.display = 'flex';
+        });
+
+        // AÇÃO: REJEITAR (Mostra mensagem temporária e reinicia)
+        rejectBtn.addEventListener('click', function() {
+            // 1. Oculta TELA 1 e mostra a mensagem de rejeição
+            tela1.style.display = 'none';
+            rejectMessage.style.display = 'flex';
+            
+            // 2. Define um temporizador (timeout) de 4 segundos
+            setTimeout(function() {
+                // 3. Após 4 segundos, oculta a mensagem de rejeição
+                rejectMessage.style.display = 'none';
+                
+                // 4. Retorna para a TELA 1
+                tela1.style.display = 'flex';
+            }, 4000); // 4000 milissegundos = 4 segundos
+        });
+    </script>
+
+</body>
+</html>
